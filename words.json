@@ -1,0 +1,106 @@
+{
+  "categories": [
+    {
+      "id": "turkyazarlar",
+      "name": "Türk Yazarlar",
+      "icon": "✒️",
+      "words": [
+        "Sabahattin Ali",
+        "Orhan Pamuk",
+        "Nazım Hikmet",
+        "Yaşar Kemal",
+        "Reşat Nuri Güntekin",
+        "Aziz Nesin",
+        "Ömer Seyfettin",
+        "Halide Edip Adıvar",
+        "Necip Fazıl Kısakürek",
+        "Peyami Safa"
+      ]
+    },
+    {
+      "id": "dunyayazarlari",
+      "name": "Dünya Yazarları",
+      "icon": "🌍",
+      "words": [
+        "Dostoyevski",
+        "Tolstoy",
+        "William Shakespeare",
+        "Victor Hugo",
+        "Jules Verne",
+        "J.K. Rowling",
+        "Stephen King",
+        "Agatha Christie",
+        "George Orwell",
+        "Charles Dickens"
+      ]
+    },
+    {
+      "id": "turkkarakterler",
+      "name": "Türk Karakterler",
+      "icon": "🇹🇷",
+      "words": [
+        "Keloğlan",
+        "Nasreddin Hoca",
+        "İnce Memed",
+        "Bihter Ziyagil",
+        "Feride (Çalıkuşu)",
+        "Karagöz",
+        "Hacivat",
+        "Hababam Sınıfı",
+        "Polat Alemdar",
+        "Tarkan"
+      ]
+    },
+    {
+      "id": "dunyakarakterleri",
+      "name": "Dünya Karakterleri",
+      "icon": "🦸‍♂️",
+      "words": [
+        "Harry Potter",
+        "Sherlock Holmes",
+        "Romeo",
+        "Pinokyo",
+        "Küçük Prens",
+        "Peter Pan",
+        "Kırmızı Başlıklı Kız",
+        "Dracula",
+        "Frankenstein",
+        "Batman"
+      ]
+    },
+    {
+      "id": "kavramlar",
+      "name": "Kitap & Edebiyat",
+      "icon": "📖",
+      "words": [
+        "Roman",
+        "Masal",
+        "Şiir",
+        "Kütüphane",
+        "Kitap Ayracı",
+        "Yazar",
+        "Matbaa",
+        "Hikaye",
+        "Çevirmen",
+        "Destan"
+      ]
+    },
+    {
+      "id": "unlukitaplar",
+      "name": "Ünlü Kitaplar",
+      "icon": "📚",
+      "words": [
+        "Suç ve Ceza",
+        "Çalıkuşu",
+        "Sefiller",
+        "Kürk Mantolu Madonna",
+        "Harry Potter",
+        "Yüzüklerin Efendisi",
+        "Küçük Prens",
+        "Şeker Portakalı",
+        "Simyacı",
+        "Alice Harikalar Diyarında"
+      ]
+    }
+  ]
+}
