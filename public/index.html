@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Kitap Casus - Yazarlar & Kitap Karakterleri ile Spy Oyunu">
+  <meta name="theme-color" content="#1a1f3a">
+  <title>📚 Kitap Casus - Yazar & Karakter Spy Oyunu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- GİRİŞ EKRANI -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="screen-home" class="screen active">
+    <div class="home-container">
+      <!-- Dekoratif köşe süsleri -->
+      <div class="corner-ornament top-left">❧</div>
+      <div class="corner-ornament top-right">❧</div>
+      <div class="corner-ornament bottom-left">❧</div>
+      <div class="corner-ornament bottom-right">❧</div>
+
+      <div class="logo-section">
+        <div class="book-icon">
+          <svg viewBox="0 0 100 100" class="book-svg">
+            <!-- Kitap kapağı -->
+            <rect x="15" y="10" width="70" height="80" rx="4" fill="none" stroke="var(--gold)" stroke-width="2" opacity="0.5"/>
+            <rect x="20" y="15" width="60" height="70" rx="3" fill="none" stroke="var(--gold)" stroke-width="1" opacity="0.3"/>
+            <!-- Kitap sırtı -->
+            <line x1="25" y1="18" x2="25" y2="82" stroke="var(--gold)" stroke-width="2" opacity="0.4"/>
+            <!-- Sayfa çizgileri -->
+            <line x1="35" y1="35" x2="70" y2="35" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+            <line x1="35" y1="45" x2="70" y2="45" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+            <line x1="35" y1="55" x2="70" y2="55" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+            <line x1="35" y1="65" x2="55" y2="65" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+            <!-- Göz sembolü -->
+            <ellipse cx="52" cy="50" rx="20" ry="12" fill="none" stroke="var(--gold)" stroke-width="1.5" opacity="0.6"/>
+            <circle cx="52" cy="50" r="5" fill="var(--gold)" opacity="0.4"/>
+            <circle cx="52" cy="50" r="2" fill="var(--gold)" opacity="0.7"/>
+          </svg>
+        </div>
+        <h1 class="game-title">KİTAP CASUS</h1>
+        <p class="game-subtitle">Yazarlar & Karakterler</p>
+        <div class="title-divider">
+          <span class="divider-line"></span>
+          <span class="divider-icon">📖</span>
+          <span class="divider-line"></span>
+        </div>
+      </div>
+
+      <div class="home-form">
+        <div class="input-group">
+          <input type="text" id="input-name" placeholder="İsmini yaz..." maxlength="15" autocomplete="off">
+          <div class="input-decoration"></div>
+        </div>
+
+        <div class="home-buttons">
+          <button id="btn-create" class="btn btn-primary" onclick="showCreateRoom()">
+            <span class="btn-icon">🏠</span>
+            <span>Oda Kur</span>
+          </button>
+          <button id="btn-join" class="btn btn-secondary" onclick="showJoinRoom()">
+            <span class="btn-icon">🚪</span>
+            <span>Odaya Katıl</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Oda Kurma Modalı -->
+      <div id="modal-create" class="modal hidden">
+        <div class="modal-content">
+          <h3>📚 Oda Kur</h3>
+          <div class="category-select">
+            <label>Kategori Seç</label>
+            <div id="category-grid" class="category-grid"></div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" onclick="createRoom()">Odayı Oluştur</button>
+            <button class="btn btn-ghost" onclick="closeModals()">İptal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Odaya Katılma Modalı -->
+      <div id="modal-join" class="modal hidden">
+        <div class="modal-content">
+          <h3>🔑 Odaya Katıl</h3>
+          <div class="input-group">
+            <input type="text" id="input-room-code" placeholder="Oda Kodu (4 harf)" maxlength="4" autocomplete="off"
+              style="text-transform: uppercase; text-align: center; letter-spacing: 8px; font-size: 1.5rem;">
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" onclick="joinRoom()">Katıl</button>
+            <button class="btn btn-ghost" onclick="closeModals()">İptal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- LOBİ EKRANI -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="screen-lobby" class="screen">
+    <div class="lobby-container">
+      <div class="lobby-header">
+        <div class="room-code-display">
+          <span class="room-code-label">Oda Kodu</span>
+          <span id="lobby-room-code" class="room-code-value" onclick="copyRoomCode()">----</span>
+          <span class="copy-hint">dokunarak kopyala</span>
+        </div>
+      </div>
+
+      <div class="player-count-bar">
+        <div class="count-text">
+          <span id="player-count">0</span> / 10 Oyuncu
+        </div>
+        <div class="count-bar">
+          <div id="count-bar-fill" class="count-bar-fill" style="width: 0%"></div>
+        </div>
+        <div class="count-range">
+          <span class="min-label">min 3</span>
+          <span class="max-label">max 10</span>
+        </div>
+      </div>
+
+      <div id="lobby-players" class="lobby-players"></div>
+
+      <div id="lobby-host-controls" class="lobby-host-controls hidden">
+        <div class="timer-select">
+          <label>⏱️ Süre</label>
+          <div class="timer-options">
+            <button class="timer-btn" data-minutes="3" onclick="selectTimer(3)">3 dk</button>
+            <button class="timer-btn active" data-minutes="5" onclick="selectTimer(5)">5 dk</button>
+            <button class="timer-btn" data-minutes="7" onclick="selectTimer(7)">7 dk</button>
+            <button class="timer-btn" data-minutes="10" onclick="selectTimer(10)">10 dk</button>
+          </div>
+        </div>
+        <button id="btn-start-game" class="btn btn-primary btn-large" onclick="startGame()" disabled>
+          <span class="btn-icon">🎮</span>
+          <span>Oyunu Başlat</span>
+          <span class="btn-badge" id="start-badge">En az 3 kişi gerekli</span>
+        </button>
+      </div>
+
+      <div id="lobby-wait-msg" class="lobby-wait-msg hidden">
+        <div class="wait-animation">
+          <span class="wait-dot"></span>
+          <span class="wait-dot"></span>
+          <span class="wait-dot"></span>
+        </div>
+        <p>Oda kurucusunun oyunu başlatması bekleniyor...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- ROL EKRANI (KART GÖSTERME) -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="screen-role" class="screen">
+    <div class="role-container">
+      <div class="role-header">
+        <p class="role-instruction">Kartına bakmak için butonu basılı tut</p>
+        <div class="seen-status">
+          <span id="seen-count">0</span> / <span id="seen-total">0</span> oyuncu kartına baktı
+        </div>
+      </div>
+
+      <div class="card-wrapper">
+        <div id="role-card" class="role-card">
+          <!-- Kart arka yüzü -->
+          <div class="card-back">
+            <div class="card-pattern">
+              <svg viewBox="0 0 200 280" class="card-motif-svg">
+                <rect x="10" y="10" width="180" height="260" rx="10" fill="none" stroke="var(--gold)" stroke-width="2" opacity="0.3"/>
+                <rect x="20" y="20" width="160" height="240" rx="8" fill="none" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+                <!-- Kitap simgesi -->
+                <rect x="70" y="100" width="60" height="80" rx="3" fill="none" stroke="var(--gold)" stroke-width="1.5" opacity="0.4"/>
+                <line x1="75" y1="103" x2="75" y2="177" stroke="var(--gold)" stroke-width="1.5" opacity="0.3"/>
+                <line x1="85" y1="115" x2="120" y2="115" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+                <line x1="85" y1="125" x2="120" y2="125" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+                <line x1="85" y1="135" x2="110" y2="135" stroke="var(--gold)" stroke-width="1" opacity="0.2"/>
+                <!-- Köşe motifleri -->
+                <path d="M30 50L50 30" stroke="var(--gold)" stroke-width="1.5" opacity="0.3"/>
+                <path d="M30 230L50 250" stroke="var(--gold)" stroke-width="1.5" opacity="0.3"/>
+                <path d="M170 50L150 30" stroke="var(--gold)" stroke-width="1.5" opacity="0.3"/>
+                <path d="M170 230L150 250" stroke="var(--gold)" stroke-width="1.5" opacity="0.3"/>
+              </svg>
+            </div>
+            <span class="card-question-mark">?</span>
+          </div>
+
+          <!-- Kart ön yüzü -->
+          <div class="card-front" id="card-front">
+            <div class="card-role-badge" id="card-role-badge">KÖYLÜ</div>
+            <div class="card-word" id="card-word">---</div>
+            <div class="card-emoji" id="card-emoji">📖</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-see-card" class="btn btn-accent btn-large" onclick="showCard()">
+        👁️ Kartını Gör
+      </button>
+
+      <button id="btn-ready" class="btn btn-primary btn-large hidden" onclick="markReady()">
+        ✅ Hazırım (Kartı Kapat)
+      </button>
+
+      <div id="card-seen-notice" class="card-seen-notice hidden">
+        ✅ Hazırsın! Diğer oyuncuların bakmasını bekle...
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- OYUN MASASI -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="screen-game" class="screen">
+    <div class="game-container">
+      <div class="game-top-bar">
+        <div class="game-timer" id="game-timer">
+          <svg class="timer-svg" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="20" fill="none" stroke="var(--border)" stroke-width="3"/>
+            <circle id="timer-circle" cx="22" cy="22" r="20" fill="none" stroke="var(--gold)" stroke-width="3"
+              stroke-dasharray="125.66" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 22 22)"/>
+          </svg>
+          <span id="timer-text" class="timer-text">5:00</span>
+        </div>
+        <div class="game-info">
+          <span class="game-round" id="game-round">Round 1</span>
+          <span class="game-spy-count" id="game-spy-info">1 Casus gizleniyor</span>
+        </div>
+        <button class="btn-icon-only" id="btn-my-card" onclick="toggleMyCard()">
+          <span>📖</span>
+        </button>
+      </div>
+
+      <div id="my-card-popup" class="my-card-popup hidden">
+        <div class="my-card-content">
+          <span class="my-card-role" id="my-card-role">KÖYLÜ</span>
+          <span class="my-card-word" id="my-card-word">---</span>
+        </div>
+      </div>
+
+      <div class="turn-indicator" id="turn-indicator">
+        <span class="turn-label">Soru Sorma Sırası:</span>
+        <span class="turn-name" id="turn-name">---</span>
+      </div>
+
+      <div id="game-players" class="game-players"></div>
+
+      <div class="game-bottom-bar">
+        <button id="btn-next-turn" class="btn btn-secondary" onclick="nextTurn()">
+          Sırayı Geç ➡️
+        </button>
+        <button id="btn-vote" class="btn btn-danger" onclick="showVoteModal()">
+          🗳️ Casusu İhbar Et
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- OYLAMA EKRANI -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="screen-vote" class="screen">
+    <div class="vote-container">
+      <div class="vote-header">
+        <h2>🗳️ OYLAMA</h2>
+        <p id="vote-info">--- , ---'i ihbar etti!</p>
+      </div>
+
+      <div class="vote-target-card" id="vote-target-card">
+        <div class="vote-target-avatar" id="vote-target-avatar">?</div>
+        <div class="vote-target-name" id="vote-target-name">---</div>
+        <p class="vote-question">Bu kişi casus mu?</p>
+      </div>
+
+      <div class="vote-progress">
+        <span id="vote-count">0</span> / <span id="vote-total">0</span> oy kullandı
+      </div>
+
+      <div id="vote-buttons" class="vote-buttons">
+        <button class="btn btn-vote-agree" onclick="castVote('agree')">
+          ✅ Evet, Casus!
+        </button>
+        <button class="btn btn-vote-disagree" onclick="castVote('disagree')">
+          ❌ Hayır, Değil
+        </button>
+      </div>
+
+      <div id="vote-waiting" class="vote-waiting hidden">
+        <div class="wait-animation">
+          <span class="wait-dot"></span>
+          <span class="wait-dot"></span>
+          <span class="wait-dot"></span>
+        </div>
+        <p>Oyların bekleniyor...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- CASUSUN SON TAHMİN EKRANI -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="screen-spy-guess" class="screen">
+    <div class="spy-guess-container">
+      <div class="spy-guess-icon">🕵️</div>
+      <h2>Yakalandın!</h2>
+      <p>Son şansın var. Kelimeyi tahmin edebilirsen yine de kazanırsın!</p>
+      <div class="input-group">
+        <input type="text" id="input-spy-guess" placeholder="Kelimeyi tahmin et..." autocomplete="off">
+      </div>
+      <div class="spy-guess-actions">
+        <button class="btn btn-primary btn-large" onclick="submitSpyGuess()">
+          Tahmin Et
+        </button>
+        <button class="btn btn-ghost" onclick="skipSpyGuess()">
+          Pas Geç
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- OYUN SONU EKRANI -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="screen-result" class="screen">
+    <div class="result-container">
+      <div class="result-icon" id="result-icon">🏆</div>
+      <h2 id="result-title">---</h2>
+      <p id="result-subtitle" class="result-subtitle">---</p>
+
+      <div class="result-details">
+        <div class="result-word">
+          <span class="result-detail-label">Kelime</span>
+          <span class="result-detail-value" id="result-word">---</span>
+        </div>
+        <div class="result-spies">
+          <span class="result-detail-label">Casus(lar)</span>
+          <span class="result-detail-value" id="result-spies">---</span>
+        </div>
+        <div class="result-reason" id="result-reason-container">
+          <span class="result-detail-label">Sonuç</span>
+          <span class="result-detail-value" id="result-reason">---</span>
+        </div>
+      </div>
+
+      <div id="result-host-controls" class="result-actions hidden">
+        <button class="btn btn-primary btn-large" onclick="newRound()">
+          🔄 Yeni Round
+        </button>
+        <button class="btn btn-secondary" onclick="returnToLobby()">
+          🏠 Lobiye Dön
+        </button>
+      </div>
+      <div id="result-wait-msg" class="result-wait hidden">
+        <p>Oda kurucusunun kararı bekleniyor...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- OYLAMA HEDEF SEÇİMİ MODALI -->
+  <div id="modal-vote-target" class="modal hidden">
+    <div class="modal-content">
+      <h3>🗳️ Kimi İhbar Ediyorsun?</h3>
+      <div id="vote-target-list" class="vote-target-list"></div>
+      <button class="btn btn-ghost" onclick="closeModals()">İptal</button>
+    </div>
+  </div>
+
+  <!-- Toast bildirim -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+
+</html>
