@@ -132,6 +132,7 @@ io.on('connection', (socket) => {
         hasSeenCard: false,
         isEliminated: false,
         votes: 0,
+        score: 0,
         isHost: true
       }],
       host: socket.id,
@@ -197,6 +198,7 @@ io.on('connection', (socket) => {
       hasSeenCard: false,
       isEliminated: false,
       votes: 0,
+      score: 0,
       isHost: false
     };
 
@@ -379,13 +381,17 @@ io.on('connection', (socket) => {
 
     const isCorrect = guess.toLowerCase().trim() === room.currentWord.toLowerCase().trim();
     room.status = 'finished';
+    
+    if (isCorrect) room.players.filter(p => p.role === 'spy').forEach(p => p.score++);
+    else room.players.filter(p => p.role !== 'spy').forEach(p => p.score++);
 
     io.to(roomCode).emit('gameOver', {
       reason: isCorrect ? 'spy_guessed_word' : 'spy_failed_guess',
       word: room.currentWord,
       spies: room.players.filter(p => p.role === 'spy').map(p => ({ id: p.id, name: p.name })),
       winner: isCorrect ? 'spy' : 'villagers',
-      guess: guess
+      guess: guess,
+      players: room.players
     });
   });
 
@@ -394,13 +400,15 @@ io.on('connection', (socket) => {
     const room = rooms.get(roomCode);
     if (!room || room.status !== 'spyGuess') return;
     room.status = 'finished';
+    room.players.filter(p => p.role !== 'spy').forEach(p => p.score++);
 
     io.to(roomCode).emit('gameOver', {
       reason: 'spy_skipped_guess',
       word: room.currentWord,
       spies: room.players.filter(p => p.role === 'spy').map(p => ({ id: p.id, name: p.name })),
       winner: 'villagers',
-      guess: null
+      guess: null,
+      players: room.players
     });
   });
 
@@ -411,23 +419,30 @@ io.on('connection', (socket) => {
     if (socket.id !== room.host) return;
 
     room.status = 'finished';
+    room.players.filter(p => p.role === 'spy').forEach(p => p.score++);
 
     io.to(roomCode).emit('gameOver', {
       reason: 'time_up',
       word: room.currentWord,
       spies: room.players.filter(p => p.role === 'spy').map(p => ({ id: p.id, name: p.name })),
-      winner: 'spy'
+      winner: 'spy',
+      players: room.players
     });
   });
 
-  // ---- YENİ ROUND ----
-  socket.on('newRound', ({ roomCode, category, timerMinutes }) => {
+  // ---- YENİ ROUND VEYA YENİ OYUN ----
+  socket.on('newRound', ({ roomCode, category, timerMinutes, resetScores }) => {
     const room = rooms.get(roomCode);
     if (!room) return;
     if (room.host !== socket.id) return;
     if (room.players.length < 3) {
       socket.emit('error', { message: 'Devam için en az 3 kişi gerekli!' });
       return;
+    }
+
+    if (resetScores) {
+      room.players.forEach(p => p.score = 0);
+      room.round = 0;
     }
 
     if (category) room.category = category;
@@ -484,6 +499,39 @@ io.on('connection', (socket) => {
     });
 
     io.to(roomCode).emit('returnedToLobby', { players: room.players });
+  });
+
+  // ---- ODADAN AYRIL ----
+  socket.on('leaveRoom', () => {
+    if (socket.roomCode) {
+      const room = rooms.get(socket.roomCode);
+      if (room) {
+        room.players = room.players.filter(p => p.id !== socket.id);
+        socket.leave(socket.roomCode);
+        
+        if (room.players.length === 0) {
+          rooms.delete(socket.roomCode);
+          console.log('🗑️ Oda silindi (boş):', socket.roomCode);
+        } else {
+          // If host left, assign new host
+          if (room.host === socket.id) {
+            const newHost = room.players[0];
+            room.host = newHost.id;
+            newHost.isHost = true;
+            io.to(room.code).emit('newHost', {
+              hostId: newHost.id,
+              hostName: newHost.name,
+              players: room.players
+            });
+          }
+          io.to(room.code).emit('playerDisconnected', {
+            playerName: socket.playerName,
+            players: room.players
+          });
+        }
+      }
+      socket.roomCode = null;
+    }
   });
 
   // ---- TEKRAR BAĞLAN ----
@@ -644,13 +692,15 @@ function resolveVote(room) {
 
       if (spiesReachedParity) {
         room.status = 'finished';
+        room.players.filter(p => p.role === 'spy').forEach(p => p.score++);
         setTimeout(() => {
           io.to(room.code).emit('gameOver', {
             reason: 'spies_reached_parity',
             word: room.currentWord,
             spies: room.players.filter(p => p.role === 'spy').map(p => ({ id: p.id, name: p.name })),
             winner: 'spy',
-            eliminatedInnocent: target.name
+            eliminatedInnocent: target.name,
+            players: room.players
           });
         }, 2500);
       } else {

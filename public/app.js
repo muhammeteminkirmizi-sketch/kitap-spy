@@ -88,10 +88,12 @@ function updateLobby(players) {
         const badges = [];
         if (p.isHost) badges.push('<span class="lobby-player-badge badge-host">Kurucu</span>');
         if (p.id === state.myId) badges.push('<span class="lobby-player-badge badge-you">Sen</span>');
-        return `<div class="lobby-player-item">
+        const scoreBadge = `<span class="player-score" style="margin-left: auto; font-weight: bold; color: var(--gold); border: 1px solid var(--gold); border-radius: 4px; padding: 2px 6px;">Skor: ${p.score || 0}</span>`;
+        return `<div class="lobby-player-item" style="display:flex; align-items:center;">
             <div class="lobby-player-avatar">${EMOJIS[i%EMOJIS.length]}</div>
             <div class="lobby-player-name">${escapeHtml(p.name)}</div>
             ${badges.join('')}
+            ${scoreBadge}
         </div>`;
     }).join('');
 
@@ -173,10 +175,11 @@ function updateGamePlayers(players) {
         const ct = p.id === cid, cls = ['game-player-item'];
         if (ct) cls.push('current-turn'); if (p.isEliminated) cls.push('eliminated'); if (p.disconnected) cls.push('disconnected');
         let st = ''; if (p.isEliminated) st = '❌ Elendi'; else if (p.disconnected) st = '📶 Kopuk'; else if (p.id === state.myId) st = '(Sen)';
-        return `<div class="${cls.join(' ')}">
+        return `<div class="${cls.join(' ')}" style="display:flex; align-items:center;">
             <div class="game-player-avatar">${p.name.charAt(0).toUpperCase()}</div>
             <div class="game-player-name">${escapeHtml(p.name)}</div>
-            <span class="game-player-status">${st}</span>
+            <span class="player-score" style="margin-left: 8px; font-weight: bold; color: var(--gold); font-size: 0.9rem;">(${p.score || 0})</span>
+            <span class="game-player-status" style="margin-left: auto;">${st}</span>
             ${ct && !p.isEliminated ? '<span class="game-player-turn-badge">🎤 Sıra</span>' : ''}
         </div>`;
     }).join('');
@@ -248,7 +251,14 @@ function setupResultScreen(data) {
     else { document.getElementById('result-host-controls').classList.add('hidden'); document.getElementById('result-wait-msg').classList.remove('hidden'); }
 }
 function newRound() { socket.emit('newRound', { roomCode: state.roomCode, timerMinutes: state.timerMinutes }); }
+function resetGame() { socket.emit('newRound', { roomCode: state.roomCode, timerMinutes: state.timerMinutes, resetScores: true }); }
 function returnToLobby() { socket.emit('returnToLobby', { roomCode: state.roomCode }); }
+function leaveRoom() { 
+    socket.emit('leaveRoom');
+    state.roomCode = null; state.isHost = false; state.role = null; state.players = [];
+    clearInterval(state.timerInterval);
+    showScreen('screen-home'); 
+}
 
 // ═══════════════════════════════════════════
 // SOCKET EVENTS
@@ -265,7 +275,7 @@ socket.on('categoryList', cats => {
 socket.on('roomCreated', d => { state.roomCode=d.roomCode; state.isHost=true; state.myId=socket.id; updateLobby(d.players); showScreen('screen-lobby'); showToast('Oda oluşturuldu! 🎉','success'); });
 socket.on('joinedRoom', d => { state.roomCode=d.roomCode; state.isHost=false; state.myId=socket.id; updateLobby(d.players); showScreen('screen-lobby'); showToast('Odaya katıldın! ✅','success'); });
 socket.on('playerJoined', d => { updateLobby(d.players); if(d.newPlayer) showToast(`${d.newPlayer} katıldı! 👋`,'info'); });
-socket.on('playerDisconnected', d => { showToast(`${d.playerName} koptu! 📶`,'error'); if(d.players){ state.players=d.players; if(document.getElementById('screen-lobby').classList.contains('active')) updateLobby(d.players); if(document.getElementById('screen-game').classList.contains('active')) updateGamePlayers(d.players); }});
+socket.on('playerDisconnected', d => { showToast(`${d.playerName} ayrıldı! 👋`,'info'); if(d.players){ state.players=d.players; if(document.getElementById('screen-lobby').classList.contains('active')) updateLobby(d.players); if(document.getElementById('screen-game').classList.contains('active')) updateGamePlayers(d.players); }});
 socket.on('newHost', d => { if(d.hostId===state.myId){state.isHost=true; showToast('Artık sen kurucusun! 👑','info');} state.players=d.players; if(document.getElementById('screen-lobby').classList.contains('active')) updateLobby(d.players); });
 socket.on('playerReconnected', d => { showToast(`${d.playerName} döndü! ✅`,'success'); if(d.players){state.players=d.players; if(document.getElementById('screen-game').classList.contains('active')) updateGamePlayers(d.players);} });
 socket.on('gameStarted', d => { state.round=d.round; setupRoleScreen(d); });

@@ -110,12 +110,9 @@
   <!-- ═══════════════════════════════════════════ -->
   <div id="screen-lobby" class="screen">
     <div class="lobby-container">
-      <div class="lobby-header">
-        <div class="room-code-display">
-          <span class="room-code-label">Oda Kodu</span>
-          <span id="lobby-room-code" class="room-code-value" onclick="copyRoomCode()">----</span>
-          <span class="copy-hint">dokunarak kopyala</span>
-        </div>
+      <div class="lobby-header" style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.9rem;" onclick="leaveRoom()">🔙 Çık</button>
+        <h2 style="margin:0;">Oda: <span id="lobby-room-code" class="highlight">----</span></h2>
       </div>
 
       <div class="player-count-bar">
@@ -354,17 +351,17 @@
         </div>
       </div>
 
-      <div id="result-host-controls" class="result-actions hidden">
-        <button class="btn btn-primary btn-large" onclick="newRound()">
-          🔄 Yeni Round
-        </button>
-        <button class="btn btn-secondary" onclick="returnToLobby()">
-          🏠 Lobiye Dön
-        </button>
-      </div>
-      <div id="result-wait-msg" class="result-wait hidden">
-        <p>Oda kurucusunun kararı bekleniyor...</p>
-      </div>
+        <div id="result-host-controls" class="result-actions hidden">
+          <button class="btn btn-primary btn-large" onclick="newRound()">🔄 Aynı Skorla Yeni Tur</button>
+          <button class="btn btn-accent btn-large" onclick="resetGame()">🎮 Skoru Sıfırla (Yeni Oyun)</button>
+          <button class="btn btn-ghost" onclick="returnToLobby()">⚙️ Ayarlar (Lobi)</button>
+          <button class="btn btn-danger" style="margin-top:10px;" onclick="leaveRoom()">🔙 Odadan Ayrıl</button>
+        </div>
+        <div id="result-wait-msg" class="result-wait">
+          Kurucunun yeni turu başlatması bekleniyor...
+          <br><br>
+          <button class="btn btn-ghost" onclick="leaveRoom()">🔙 Odadan Ayrıl</button>
+        </div>
     </div>
   </div>
 
