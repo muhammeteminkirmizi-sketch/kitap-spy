@@ -247,6 +247,19 @@ function setupResultScreen(data) {
     document.getElementById('result-spies').textContent = data.spies.map(s => s.name).join(', ');
     const reasons = { 'spy_guessed_word':'🕵️ Casus kelimeyi bildi!', 'spy_failed_guess':'❌ Casus kelimeyi bilemedi.', 'spy_skipped_guess':'🏳️ Casus pas geçti.', 'time_up':'⏰ Süre doldu!', 'spies_reached_parity':'⚖️ Casuslar sayı avantajı yakaladı!' };
     document.getElementById('result-reason').textContent = reasons[data.reason] || data.reason;
+    
+    // Skor Tablosunu Doldur
+    if (data.players) {
+        state.players = data.players; // skoru güncelle
+        const sortedPlayers = [...data.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+        document.getElementById('result-score-list').innerHTML = sortedPlayers.map(p => `
+            <div style="display:flex; justify-content:space-between; padding: 6px 12px; background: var(--bg-card); border-radius: var(--radius-sm);">
+                <span>${p.id === state.myId ? '(Sen) ' : ''}${escapeHtml(p.name)}</span>
+                <span style="color:var(--gold); font-weight:bold;">${p.score || 0} Puan</span>
+            </div>
+        `).join('');
+    }
+
     if (state.isHost) { document.getElementById('result-host-controls').classList.remove('hidden'); document.getElementById('result-wait-msg').classList.add('hidden'); }
     else { document.getElementById('result-host-controls').classList.add('hidden'); document.getElementById('result-wait-msg').classList.remove('hidden'); }
 }
